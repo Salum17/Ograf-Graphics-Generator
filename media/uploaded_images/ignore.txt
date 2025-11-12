@@ -1,0 +1,2 @@
+This directory will store images once uploaded. 
+Will subsequently purge directory when session is closed.
