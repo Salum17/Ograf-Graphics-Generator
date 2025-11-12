@@ -1,4 +1,7 @@
 import os
+import shutil
+import datetime
+from django.conf import settings
 from django.contrib.auth.decorators import login_required # ensure only logged-in users can access the views
 from django.contrib.auth import logout
 from .forms import ImageUploadForm
@@ -54,28 +57,52 @@ def upload_image(request):
     return render(request, 'upload.html', {'form': form})
 
 @login_required
+@login_required
 def logout_and_purge(request):
-    """
-    On logout:
-    - Delete all UploadedImage records tied to the current user.
-    - Remove associated local image files (in media/uploaded_images/).
-    - Keep exported assets on NAS intact.
-    - Log the user out and redirect to login.
-    """
-    user_images = UploadedImage.objects.filter(user=request.user)
+    user = request.user
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    session_log_name = f"{user.username}_{timestamp}.log"
+
+    # --- Step 1: Prepare log details ---
+    user_images = UploadedImage.objects.filter(user=user)
+    log_lines = [
+        f"User: {user.username}",
+        f"Logout time: {timestamp}",
+        f"Total uploaded: {user_images.count()}",
+        "",
+        "Images uploaded this session:",
+    ]
 
     for img in user_images:
-        if img.image and os.path.exists(img.image.path):
-            try:
-                os.remove(img.image.path)
-                print(f"Deleted local file: {img.image.path}")
-            except Exception as e:
-                print(f"Error deleting file {img.image.path}: {e}")
+        log_lines.append(f"- {img.name} | {img.file_name} | {img.image.url}")
 
-    # Delete database records for this user
+    log_text = "\n".join(log_lines)
+
+    # --- Step 2: Write log to NAS directory ---
+    nas_log_dir = r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\session_logs"  # NAS mount path
+    os.makedirs(nas_log_dir, exist_ok=True)
+    log_path = os.path.join(nas_log_dir, session_log_name)
+
+    with open(log_path, "w") as log_file:
+        log_file.write(log_text)
+
+    # --- Step 3: Delete uploaded images and local media files ---
+    for img in user_images:
+        if img.image and os.path.exists(img.image.path):
+            os.remove(img.image.path)
     user_images.delete()
 
-    # End session
+    # --- Step 4: Clear local export directory ---
+    export_dir = os.path.join(settings.BASE_DIR, "exports")  # adjust if path to export file is different
+    if os.path.exists(export_dir):
+        for item in os.listdir(export_dir):
+            item_path = os.path.join(export_dir, item)
+            if os.path.isfile(item_path):
+                os.remove(item_path)
+            elif os.path.isdir(item_path):
+                shutil.rmtree(item_path)
+
+    # --- Step 5: Log out user ---
     logout(request)
-    messages.info(request, "Session data cleared and logged out successfully.")
+    messages.info(request, f"Session cleared. Log saved to NAS: {session_log_name}")
     return redirect('login')
