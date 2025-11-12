@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Export Image{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Export Image Data</h2>
+
+    <!-- Image Selection Form -->
+    <form method="POST" id="exportForm" class="mb-4">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="image_id" class="form-label"><strong>Select an Image:</strong></label>
+            <select name="image_id" id="image_id" class="form-select" required>
+                <option value="">-- Choose an image --</option>
+                {% for img in images %}
+                    <option value="{{ img.id }}" data-url="{{ img.image.url }}" data-name="{{ img.name }}" data-desc="{{ img.description|default:'No description' }}" data-date="{{ img.uploaded_at|date:'F j, Y, g:i a' }}">
+                        {{ img.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 mt-3">
+            <i class="fas fa-file-export"></i> Export Selected Image
+        </button>
+    </form>
+
+    <!-- Image Preview Section -->
+    <div id="previewContainer" class="card shadow-sm d-none" style="max-width: 600px; margin: auto;">
+        <img id="previewImage" class="card-img-top" src="" alt="Preview Image">
+        <div class="card-body">
+            <h5 id="previewTitle" class="card-title"></h5>
+            <p><strong>Uploaded at:</strong> <span id="previewDate"></span></p>
+            <p><strong>Description:</strong> <span id="previewDescription"></span></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const select = document.getElementById("image_id");
+    const previewContainer = document.getElementById("previewContainer");
+    const previewImage = document.getElementById("previewImage");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewDate = document.getElementById("previewDate");
+    const previewDescription = document.getElementById("previewDescription");
+
+    select.addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const imageUrl = selectedOption.getAttribute("data-url");
+        const imageName = selectedOption.getAttribute("data-name");
+        const imageDesc = selectedOption.getAttribute("data-desc");
+        const imageDate = selectedOption.getAttribute("data-date");
+
+        if (imageUrl) {
+            previewImage.src = imageUrl;
+            previewTitle.textContent = imageName;
+            previewDate.textContent = imageDate;
+            previewDescription.textContent = imageDesc;
+            previewContainer.classList.remove("d-none");
+        } else {
+            previewContainer.classList.add("d-none");
+        }
+    });
+});
+</script>
+{% endblock %}

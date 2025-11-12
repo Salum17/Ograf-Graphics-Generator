@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>image_test_v3_2.jpeg</title>  <!-- Page title for SEO / metadata -->
+
+  <!-- SPX Template Definition; Required in testing with SPX for identifying and describing the template -->
+  <script>
+    window.SPXGCTemplateDefinition = {
+      "description": "Full-screen static image graphic"
+    };
+  </script>
+
+  <!-- OGRAF Manifest; Defines metadata for the template according to EBU OGRAF specification.-->
+  <script id="ograf-manifest" type="application/json">
+  {
+    "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+    "name": "image_test_v3_2.jpeg",
+    "description": "Fixed jinja template to work with SPX",
+    "author": "Image Tool Exporter",
+    "id": "static-image",
+    "imageSize": "1920x1080",
+    "imageResolution": "72dpi",
+    "expiry": "2025-12-31T23:59:59Z",
+    "main": "graphic.html",
+    "supportsRealTime": false,
+    "supportsNonRealTime": true
+  }
+  </script>
+
+  <!-- Page styling; Ensures the image fills the entire viewport that it is displayed on. -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+    }
+    img.fullscreen {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Ensures the image fills the screen without distortion */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 
+    ⚠️ NOTE:
+    The 'src' path below intentionally uses the file name only (e.g., "images/example.jpeg").
+    This path must be updated according to where the renderer or SPX environment expects images to be.
+    For local rendering, it may be "media/uploaded_images/<file_name>", 
+    while in SPX or NAS it should be "images/<file_name>".
+  -->
+  <img 
+    class="fullscreen" 
+    src="images/image_test_v3_2.jpeg"
+    alt="image_test_v3_2.jpeg" 
+  />
+</body>
+</html>

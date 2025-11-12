@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ title }}</title>  <!-- Page title for SEO / metadata -->
+
+  <!-- SPX Template Definition; Required in testing with SPX for identifying and describing the template -->
+  <script>
+    window.SPXGCTemplateDefinition = {
+      "description": "{{ spx_description | default('Full-screen static image graphic') }}"
+    };
+  </script>
+
+  <!-- OGRAF Manifest; Defines metadata for the template according to EBU OGRAF specification.-->
+  <script id="ograf-manifest" type="application/json">
+  {
+    "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+    "name": "{{ ograf_name | default('Full Page Static Graphic') }}",
+    "description": "{{ ograf_description | default('Single full-page image with metadata.') }}",
+    "author": "{{ author | default('Unknown Author') }}",
+    "id": "{{ template_id | default('static-image') }}",
+    "imageSize": "{{ image_size | default('1920x1080') }}",
+    "imageResolution": "{{ image_resolution | default('72dpi') }}",
+    "expiry": "{{ expiry | default('2025-12-31T23:59:59Z') }}",
+    "main": "{{ main_file | default('graphic.html') }}",
+    "supportsRealTime": {{ supports_real_time | default('false') | lower }},
+    "supportsNonRealTime": {{ supports_non_real_time | default('true') | lower }}
+  }
+  </script>
+
+  <!-- Page styling; Ensures the image fills the entire viewport that it is displayed on. -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+    }
+    img.fullscreen {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Ensures the image fills the screen without distortion */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 
+    ⚠️ NOTE:
+    The 'src' path below intentionally uses the file name only (e.g., "images/example.jpeg").
+    This path must be updated according to where the renderer or SPX environment expects images to be.
+    For local rendering, it may be "media/uploaded_images/<file_name>", 
+    while in SPX or NAS it should be "images/<file_name>".
+  -->
+  <img 
+    class="fullscreen" 
+    src="images/{{ file_name }}"
+    alt="{{ image_alt | default('Full Screen Image') }}" 
+  />
+</body>
+</html>
