@@ -1,2 +1,0 @@
-This directory will store template exports once created. 
-Will subsequently purge directory when session is closed.
