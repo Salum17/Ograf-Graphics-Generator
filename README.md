@@ -1,1 +1,323 @@
-"# UPP-Non-Templated-Graphics" 
+# UPP Non-Templated Graphics — README
+
+A Django-based thin-client workflow tool for generating static graphic templates.
+
+## 1. Purpose & Objective
+
+UPP Non-Templated Graphics is an alternative test and production strategy to the existing templated graphics pipeline. Instead of routing static images and animated graphics through the same template generation workflows, this tool isolates the static-image workflow into a clean, simple, session-based interface.
+
+The application is a Django thin-client, designed to automate the process of preparing static graphic templates for show rundowns. It is intended for graphic designers, rundown creators, show operators, and directors, providing a fast and controlled way to upload, preview, and export static graphics without touching the larger animation pipeline.
+
+The system is built to support single-session usage, automatic purging of user assets, and structured logging to a central NAS.
+
+--- 
+
+## 2. Installation & Setup
+
+This project uses Python 3.13.5, Django 5.2.6, and Jinja2 for template rendering.
+A virtual environment and dependencies are not included in the repository, so you must create them manually.
+
+**Step 1 — Clone the Repository**
+```bash
+git clone https://github.com/Salum-Khatib_cbcrcca/UPP-Non-Templated-Graphics
+cd UPP-Non-Templated-Graphics
+```
+
+**Step 2 — Create & Activate a Virtual Environment**
+```bash
+# Windows (Default)
+python -m venv venv
+venv\Scripts\activate
+
+# macOS / Linux
+python3 -m venv venv
+source venv/bin/activate
+```
+
+**Step 3 — Install Dependencies**
+
+The repo includes a requirements.txt you must install manually:
+
+- Create a .txt file in the same directory as the venv, then copy the following libraries into the .txt file
+
+```bash
+asgiref==3.9.1
+Django==5.2.6
+Jinja2==3.1.6
+MarkupSafe==3.0.2
+sqlparse==0.5.3
+tzdata==2025.2
+```
+
+Install with:
+
+```bash
+pip install -r requirements.txt
+```
+
+***OS Notes***
+
+- There are no OS-specific limitations for Django itself.
+- NAS paths and SPX/graphics export functions may need OS-dependent path adjustments (Windows UNC vs. macOS/Linux mount points).
+- By default, this project uses a Windows UNC path for NAS logs.
+- You can adapt the export and purge logic per-OS if needed.
+
+--- 
+
+## 3. Django Framework Details
+
+This project uses Django 5.2.6 with no environment variables required.
+
+**Run the Development Server**
+```python
+python manage.py migrate
+python manage.py runserver
+```
+
+*The app is not deployed to production yet and runs strictly as a local development/test server.*
+
+---
+
+## 4. Application Views (Core Logic)
+
+Below is a clear description of each major view in the application. These views define the workflow from uploading graphics → selecting them → exporting → logging → purging.
+
+#### 1. `upload_image`
+
+**Purpose:**
+Allows authenticated users to upload static images into the session.
+
+**Key behaviors:**
+
+- Enforces a 10-image session limit.
+
+- Validates form input before saving.
+
+- Automatically associates each uploaded image with the authenticated user.
+
+- Redirects to the export page after upload.
+
+**Flow: Upload → Validate → Store in DB → Store file in MEDIA_ROOT → Redirect to export.**
+
+#### 2. `export_view`
+
+**Purpose:**
+Allows the user to choose an uploaded image and export it using the template renderer.
+
+**Key behaviors:**
+
+- Lists all user-uploaded images.
+
+- **On POST:**
+    - Retrieves the selected image.
+
+    - Calls render_template_from_db(selected_id) (see next section).
+
+    - Redirects back to upload page after successful export.
+
+- **Export Integration:**
+    - This view is tightly integrated with exports.py, which:
+
+    - Loads the image and metadata from the DB
+
+    - Applies a Jinja2-based rendering template
+
+    - Outputs a final graphic to the local exports/directories:
+    ```bash
+    NAS Template Directory
+    \\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\Template
+
+
+    NAS Image Directory
+    \\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\Image
+
+
+    SPX Template Directory
+    C:~\SPX GLoW\SPX-GC\ASSETS\templates\Fullscreen\lib
+
+
+    SPX Image Directory
+    C:~\SPX GLoW\SPX-GC\ASSETS\templates\Fullscreen\lib\images 
+
+    ```
+
+
+
+#### 3. `logout_and_purge`
+
+**Purpose:**
+Provides secure session cleanup when users logout.
+
+This is one of the most important components, combining logging, file cleanup, NAS integration, and user logout in a specific order.
+
+**Logout Flow**
+
+**1. Generate session log**
+
+- Includes username
+
+- Logout time
+
+- A complete list of uploaded assets
+
+- Each file's metadata
+
+**2. Write the log file to the NAS**
+
+UNC path:
+```bash
+\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\session_logs
+```
+*NAS integration is a core requirement — it creates a permanent record of all session work.*
+
+**3. Delete all local media uploaded during the session**
+
+**4. Clear the local exports/ directory generated by template rendering**
+
+**5. Delete the user's database entries**
+
+**6. Log out the user and redirect to login**
+
+***Note: The NAS copy ensures all operator work is tracked, even though local session data is always purged.***
+
+---
+
+## 5. Database Model
+
+The database uses SQLite and defines a single primary model: `UploadedImage`.
+
+This model stores both metadata and file information for static images uploaded by each user.
+
+**`UploadedImage` Fields**
+|Field	|Type	|Purpose|
+|----|-------|-----|
+|user	|ForeignKey → User	|Identifies session owner
+|name	|CharField	|Friendly name for UI
+|description	|TextField	|Optional metadata
+|author	|CharField	|Optional metadata
+|image	|ImageField	|Physical image file
+|file_name	|CharField	|Auto-populated from upload
+|file_size	|Integer	|Auto-populated using PIL
+|file_format	|CharField	|PNG/JPG/etc
+|image_size	|CharField	|Default: “1920x1080”
+|image_resolution	|CharField	|Default: “72dpi”
+|supportsRealTime	|Boolean	|Whether graphic supports RT
+|supportsNonRealTime	|Boolean	|Static graphics flag
+|uploaded_at	|DateTime	|Auto timestamp
+|expiry_date	|DateTime	|Optional
+
+**Special Logic**
+
+The model overrides save() to:
+
+- Auto-fill filename, size, and format
+
+- Extract format through Pillow
+
+- Ensure a clean representation in templates via image_src property
+
+---
+## 6. Export Process (High-Level Overview)
+
+Exporting an image consists of:
+
+**1. Building Template Data**
+
+`Exporter._get_template_data()` injects fields required by SPX HTML templates.
+
+**2. Rendering HTML Template**
+
+Uses Jinja2 with the template located in:
+```bash
+/template_folder/jinja_template.html
+```
+**3. Saving Locally**
+
+Generated HTML is placed in:
+```bash
+/exports/
+```
+**4. Copying to Distribution Paths**
+
+The exporter copies:
+
+- HTML template
+
+- Uploaded image
+
+To both:
+
+- NAS pipeline directories
+
+- SPX GLoW directories
+
+*Directories are auto-created if missing.*
+
+**5. Returning Path to Django View**
+
+Returned path is shown to the user in the UI via Django messages.
+
+--- 
+
+## 7. Templates & Front-End
+
+The UI uses Django templates including:
+
+- base.html
+
+- upload.html
+
+- export.html
+
+Features include:
+
+- Bootstrap layout
+
+- Conditional logout button ({% if user.is_authenticated %})
+
+- Automatic preview of uploaded images
+
+- Clean navigation between Upload → Export steps
+
+- Jinja Template Rendering (exports.py)
+
+The export logic is isolated for maintainability:
+
+Functions:
+
+- Load DB record
+
+- Build context
+
+- Render Jinja template
+
+- Save HTML locally
+
+- Copy HTML + image to:
+
+- NAS Template directory
+
+- NAS Image directory
+
+- SPX Template directory
+
+- SPX Image directory
+
+Why this design?
+
+- Keeps Django thin
+
+- Makes export engine reusable
+
+- Ensures SPX consistency
+
+Allows future expansion (e.g., ZIP packaging, multi-image graphics)
+
+---
+
+## 8. License
+```bash
+Internal Use Only
+Not permitted for public distribution,
+commercial use, or external sharing.
+```
