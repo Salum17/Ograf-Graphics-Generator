@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <h1>Welcome to the Image Tool</h1>
+    <p>Upload and manage your images here.</p>
+    <a href="{% url 'upload_image' %}">click here</a> to upload a new image.<br>
+    
+{% endblock %}

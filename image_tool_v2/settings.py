@@ -139,7 +139,7 @@ MESSAGE_TAGS = {
 # Authentication redirects
 
 # Redirect users to the upload page after login
-LOGIN_REDIRECT_URL = 'upload_image'
+LOGIN_REDIRECT_URL = 'home'
 
 # Redirect users to the login page if not authenticated
 LOGIN_URL = 'login'

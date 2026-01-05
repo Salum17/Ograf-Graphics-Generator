@@ -18,8 +18,8 @@ class Exporter:
 
         # Network and local shared paths
         self.shared_dirs = {
-            "nas_template": r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\Template",
-            "nas_image": r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\Image",
+            "nas_template": r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\templates",
+            "nas_image": r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\images",
             "spx_template": r"C:\Users\KhatibS\SPX GLoW\SPX-GC\ASSETS\templates\Fullscreen\lib",
             "spx_image": r"C:\Users\KhatibS\SPX GLoW\SPX-GC\ASSETS\templates\Fullscreen\lib\images",
         }
@@ -67,23 +67,23 @@ class Exporter:
         try:
             os.makedirs(dest_dir, exist_ok=True)
             shutil.copy(src, dest_dir)
-            print(f"✅ Copied file to: {dest_dir}")
+            print(f"Copied file to: {dest_dir}")
         except Exception as e:
-            print(f"⚠️ Failed to copy to {dest_dir}: {e}")
+            print(f"Failed to copy to {dest_dir}: {e}")
 
     # ---------------------------------------------------------------------
     def _copy_image(self, dest_dir):
         """Copy the uploaded image to a shared image directory."""
         if not self.data_obj.image:
-            print("⚠️ No image found in record.")
+            print("No image found in record.")
             return
 
         try:
             os.makedirs(dest_dir, exist_ok=True)
             shutil.copy(self.data_obj.image.path, dest_dir)
-            print(f"✅ Copied image to: {dest_dir}")
+            print(f"Copied image to: {dest_dir}")
         except Exception as e:
-            print(f"⚠️ Failed to copy image to {dest_dir}: {e}")
+            print(f"Failed to copy image to {dest_dir}: {e}")
 
     # ---------------------------------------------------------------------
     def export(self):
@@ -99,7 +99,7 @@ class Exporter:
         for key in ["nas_image", "spx_image"]:
             self._copy_image(self.shared_dirs[key])
 
-        print("✅ Export completed successfully!")
+        print("Export completed successfully!")
         return local_html
 
 

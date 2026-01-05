@@ -10,7 +10,14 @@ from django.contrib import messages
 from .models import UploadedImage
 from .exports import render_template_from_db
 
+@login_required
+def home(request):
+    return render(request, "home.html")
 
+@login_required
+def image_manager(request):
+    images = UploadedImage.objects.filter(user=request.user)
+    return render(request, "image_manager.html", {"images": images})
 
 @login_required
 def export_view(request):
@@ -25,7 +32,7 @@ def export_view(request):
             messages.success(request, f'Export completed! File saved at: {output_path}')
 
             # redirect to upload page after successful export
-            return redirect('upload_image')
+            return redirect('home')
         else:
             messages.error(request, "Please select an image to export.")
     
@@ -56,7 +63,7 @@ def upload_image(request):
     
     return render(request, 'upload.html', {'form': form})
 
-@login_required
+
 @login_required
 def logout_and_purge(request):
     user = request.user
