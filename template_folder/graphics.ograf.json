@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "name": "Static Image Graphic",
+  "description": "Full-screen static image with blurred background support",
+  "id": "static-image-ograf",
+  "version": "1.0",
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": true,
+
+  "schema": {
+    "type": "object",
+    "properties": {
+      "imageFile": {
+        "type": "string",
+        "title": "Image filename",
+        "default": "example.jpg"
+      },
+      "altText": {
+        "type": "string",
+        "title": "Alt text",
+        "default": "Full screen image"
+      }
+    }
+  },
+
+  "v_spx": {
+    "playserver": "OVERLAY",
+    "playchannel": "1",
+    "playlayer": "1",
+    "webplayout": "1",
+    "out": "manual"
+  }
+}

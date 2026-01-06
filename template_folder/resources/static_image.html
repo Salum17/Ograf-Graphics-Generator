@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Static Image Graphic</title>
+
+  <!-- SPX Template Definition -->
+  <script>
+    window.SPXGCTemplateDefinition = {
+      description: "Full-screen static image graphic"
+    };
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+    }
+
+    .bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(40px);
+      transform: scale(1.1);
+    }
+
+    .fg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fg img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" id="bg"></div>
+
+  <div class="fg">
+    <img id="mainImage" alt="Full Screen Image" />
+  </div>
+</body>
+</html>
