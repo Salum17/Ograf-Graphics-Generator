@@ -1,13 +1,168 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
+{% block title %}Image Manager - Crop Images{% endblock %}
 
 {% block content %}
-    <h1>Fix your image here:</h1>
-    <ul>
-        {% for image in images %}
-            <li>
-                <a href="{% url 'export_image' %}?image_id={{ image.id }}">{{ image.name }}</a>
-            </li>
-        {% endfor %}
-    </ul>
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title mb-0">
+          <i class="fas fa-crop-alt"></i> Image Crop Manager
+        </h3>
+      </div>
+
+      <div class="card-body">
+        {% if image %}
+          <form method="post" id="cropForm">
+            {% csrf_token %}
+            <input type="hidden" name="image_id" value="{{ image.id }}">
+
+            <!-- Image Preview -->
+            <div class="mb-4">
+              <label class="form-label"><i class="fas fa-image"></i> Image Preview</label>
+              <div class="border p-3 bg-light" style="max-height: 500px; overflow: auto; text-align: center;">
+                <img id="previewImage" src="{{ image.image.url }}" alt="{{ image.name }}" style="max-width: 100%; max-height: 450px;">
+              </div>
+              <p class="text-muted mt-2"><small>Image Name: <strong>{{ image.name }}</strong></small></p>
+            </div>
+
+            <!-- Crop Parameters -->
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="cropX" class="form-label">
+                    <i class="fas fa-arrows-alt-h"></i> X Position (pixels)
+                  </label>
+                  <input type="number" class="form-control" id="cropX" name="crop_x" value="{{ recommended_crop_x }}" min="0" required>
+                  <small class="form-text text-muted">Starting horizontal position (recommended from center)</small>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="cropY" class="form-label">
+                    <i class="fas fa-arrows-alt-v"></i> Y Position (pixels)
+                  </label>
+                  <input type="number" class="form-control" id="cropY" name="crop_y" value="{{ recommended_crop_y }}" min="0" required>
+                  <small class="form-text text-muted">Starting vertical position (recommended from center)</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="cropWidth" class="form-label">
+                    <i class="fas fa-expand-alt"></i> Width (pixels)
+                  </label>
+                  <input type="number" class="form-control" id="cropWidth" name="crop_width" value="1920" min="1" required>
+                  <small class="form-text text-muted">Recommended: 1920</small>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="cropHeight" class="form-label">
+                    <i class="fas fa-compress-alt"></i> Height (pixels)
+                  </label>
+                  <input type="number" class="form-control" id="cropHeight" name="crop_height" value="1080" min="1" required>
+                  <small class="form-text text-muted">Recommended: 1080</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Crop Info Alert -->
+            <div id="cropInfo" class="alert alert-info mb-4">
+              <strong><i class="fas fa-info-circle"></i> Current Settings:</strong>
+              <p class="mb-0 mt-2">Crop from position (<span id="displayX">{{ recommended_crop_x }}</span>, <span id="displayY">{{ recommended_crop_y }}</span>) with size <span id="displayW">1920</span>x<span id="displayH">1080</span></p>
+              <p class="mb-0 mt-2 small text-muted"><strong>Image size:</strong> {{ image_width }}x{{ image_height }}px</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row">
+              <div class="col-md-6">
+                <button type="submit" name="action" value="preview" class="btn btn-warning w-100 mb-2">
+                  <i class="fas fa-eye"></i> Preview & Apply Crop
+                </button>
+              </div>
+              <div class="col-md-6">
+                <button type="submit" name="action" value="confirm" class="btn btn-success w-100 mb-2">
+                  <i class="fas fa-check-circle"></i> Confirm & Export
+                </button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12">
+                <a href="{% url 'image_manager' %}" class="btn btn-secondary w-100">
+                  <i class="fas fa-arrow-left"></i> Back to Images
+                </a>
+              </div>
+            </div>
+          </form>
+
+          <!-- Crop Preview Section -->
+          {% if cropped_image_url %}
+            <hr class="my-4">
+            <div class="mt-4">
+              <h5><i class="fas fa-check"></i> Crop Preview</h5>
+              <div class="border p-3 bg-light" style="max-height: 500px; overflow: auto; text-align: center;">
+                <img src="{{ cropped_image_url }}" alt="Cropped Preview" style="max-width: 100%; max-height: 450px;">
+              </div>
+              <p class="text-muted mt-2"><small>This is how your image will look after cropping</small></p>
+            </div>
+          {% endif %}
+
+        {% else %}
+          <!-- Image Selection List -->
+          <h5 class="mb-3"><i class="fas fa-list"></i> Select an Image to Crop</h5>
+          
+          {% if images %}
+            <div class="list-group">
+              {% for image in images %}
+                <a href="{% url 'image_manager' %}?image_id={{ image.id }}" class="list-group-item list-group-item-action">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h6 class="mb-1">{{ image.name }}</h6>
+                      <p class="mb-1 text-muted"><small>{{ image.description|truncatewords:10 }}</small></p>
+                      <small class="text-muted">Uploaded: {{ image.uploaded_at|date:"M d, Y" }}</small>
+                    </div>
+                    <span class="badge bg-primary">Crop</span>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i> No images available for cropping. 
+              <a href="{% url 'upload_image' %}" class="alert-link">Upload an image</a> first.
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cropX = document.getElementById('cropX');
+    const cropY = document.getElementById('cropY');
+    const cropWidth = document.getElementById('cropWidth');
+    const cropHeight = document.getElementById('cropHeight');
+    
+    // Update display values whenever inputs change
+    function updateDisplay() {
+        document.getElementById('displayX').textContent = cropX.value;
+        document.getElementById('displayY').textContent = cropY.value;
+        document.getElementById('displayW').textContent = cropWidth.value;
+        document.getElementById('displayH').textContent = cropHeight.value;
+    }
+    
+    cropX.addEventListener('change', updateDisplay);
+    cropY.addEventListener('change', updateDisplay);
+    cropWidth.addEventListener('change', updateDisplay);
+    cropHeight.addEventListener('change', updateDisplay);
+});
+</script>
 {% endblock %}

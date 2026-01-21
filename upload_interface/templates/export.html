@@ -13,7 +13,7 @@
             <select name="image_id" id="image_id" class="form-select" required>
                 <option value="">-- Choose an image --</option>
                 {% for img in images %}
-                    <option value="{{ img.id }}" data-url="{{ img.image.url }}" data-name="{{ img.name }}" data-desc="{{ img.description|default:'No description' }}" data-date="{{ img.uploaded_at|date:'F j, Y, g:i a' }}">
+                    <option value="{{ img.id }}" data-url="{{ img.image_url_with_cache_bust }}" data-name="{{ img.name }}" data-desc="{{ img.description|default:'No description' }}" data-date="{{ img.uploaded_at|date:'F j, Y, g:i a' }}">
                         {{ img.name }}
                     </option>
                 {% endfor %}

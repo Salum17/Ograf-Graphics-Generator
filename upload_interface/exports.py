@@ -73,13 +73,14 @@ class Exporter:
 
     # ---------------------------------------------------------------------
     def _copy_image(self, dest_dir):
-        """Copy the uploaded image to a shared image directory."""
+        """Copy the uploaded/cropped image to a shared image directory."""
         if not self.data_obj.image:
             print("No image found in record.")
             return
 
         try:
             os.makedirs(dest_dir, exist_ok=True)
+            # Use the current image path - this will be the cropped version if it was modified
             shutil.copy(self.data_obj.image.path, dest_dir)
             print(f"Copied image to: {dest_dir}")
         except Exception as e:

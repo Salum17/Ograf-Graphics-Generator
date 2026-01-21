@@ -131,7 +131,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const img = new Image();
             img.onload = function() {
                 const warnings = [];
-                let warningLevel = 'info'; // 'info', 'warning', 'danger'
                 const targetWidth = 1920;
                 const targetHeight = 1080;
                 const targetAspectRatio = 16 / 9;
@@ -139,47 +138,34 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Check file size (warn if over 5MB)
                 const fileSizeMB = file.size / (1024 * 1024);
                 if (fileSizeMB > 5) {
-                    warnings.push(`<strong>Large file:</strong> ${formatFileSize(file.size)} (recommended: under 5 MB)`);
-                    warningLevel = 'warning';
+                    warnings.push(`<strong>File size too large:</strong> ${formatFileSize(file.size)} (limit: 5 MB)`);
                 }
 
                 // Check dimensions (warn if not exactly 1920x1080)
                 if (img.width !== targetWidth || img.height !== targetHeight) {
                     warnings.push(`<strong>Resolution mismatch:</strong> ${img.width}x${img.height}px (expected: 1920x1080px)`);
-                    warningLevel = 'warning';
                 }
 
                 // Check aspect ratio (allow 1% tolerance for 16:9)
                 const actualAspectRatio = img.width / img.height;
                 const aspectRatioDifference = Math.abs(actualAspectRatio - targetAspectRatio) / targetAspectRatio;
                 if (aspectRatioDifference > 0.01) {
-                    warnings.push(`<strong>Incorrect aspect ratio:</strong> ${actualAspectRatio.toFixed(2)}:1 (expected: 16:9)`);
-                    if (warningLevel === 'info') warningLevel = 'warning';
+                    warnings.push(`<strong>Incorrect aspect ratio:</strong> ${actualAspectRatio.toFixed(2)}:1 (expected: 16:9 - portrait photos may differ)`);
                 }
 
-                // Store warning level for button logic
-                currentWarningLevel = warningLevel;
-                
                 // Display warnings if any
                 if (warnings.length > 0) {
-                    const alertClass = warningLevel === 'danger' ? 'alert-danger' : 'alert-warning';
                     imageWarnings.innerHTML = `
-                        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
-                            <strong><i class="fas fa-exclamation-triangle"></i> Image Properties:</strong>
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            <strong><i class="fas fa-exclamation-triangle"></i> Image Warnings:</strong>
                             <ul class="mb-0 mt-2">
                                 ${warnings.map(w => `<li>${w}</li>`).join('')}
                             </ul>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;
-                    // Update button for warnings
-                    submitBtn.type = 'button';
-                    submitBtn.innerHTML = '<i class="fas fa-tools"></i> Manage Image';
                     submitBtn.className = 'btn btn-warning px-4';
-                    submitBtn.onclick = function(e) {                                         // I dont like this being here, page transitions should be managed by the views
-                        e.preventDefault();
-                        window.location.href = "{% url 'image_manager' %}";
-                    };
+                    submitBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Upload Anyways';
                 } else {
                     imageWarnings.innerHTML = `
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -187,11 +173,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;
-                    // Reset button for valid image
-                    submitBtn.type = 'submit';
-                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Upload Image';
                     submitBtn.className = 'btn btn-primary px-4';
-                    submitBtn.onclick = null;
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Upload Image';
                 }
 
                 // Display preview
