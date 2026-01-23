@@ -36,9 +36,9 @@ source venv/bin/activate
 
 **Step 3 — Install Dependencies**
 
-The repo includes a requirements.txt you must install manually:
+The project requires a list of libraries you must install manually:
 
-- Create a .txt file in the same directory as the venv, then copy the following libraries into the .txt file
+- Create a .txt file (requirements.txt) in the same directory as the venv, then copy the following libraries into the .txt file
 
 ```bash
 asgiref==3.9.1
