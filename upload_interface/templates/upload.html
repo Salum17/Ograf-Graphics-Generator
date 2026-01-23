@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const imagePreview = document.getElementById('imagePreview');
     const imageWarnings = document.getElementById('imageWarnings');
     const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
     
     // Drag over
     uploadArea.addEventListener('dragover', e => {
@@ -130,8 +131,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const img = new Image();
             img.onload = function() {
                 const warnings = [];
-                let hasWarnings = false;
-                let onlyAspectRatioIssue = false;
                 const targetWidth = 1920;
                 const targetHeight = 1080;
                 const targetAspectRatio = 16 / 9;
@@ -140,13 +139,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 const fileSizeMB = file.size / (1024 * 1024);
                 if (fileSizeMB > 5) {
                     warnings.push(`<strong>File size too large:</strong> ${formatFileSize(file.size)} (limit: 5 MB)`);
-                    hasWarnings = true;
                 }
 
                 // Check dimensions (warn if not exactly 1920x1080)
                 if (img.width !== targetWidth || img.height !== targetHeight) {
                     warnings.push(`<strong>Resolution mismatch:</strong> ${img.width}x${img.height}px (expected: 1920x1080px)`);
-                    hasWarnings = true;
                 }
 
                 // Check aspect ratio (allow 1% tolerance for 16:9)
@@ -154,16 +151,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 const aspectRatioDifference = Math.abs(actualAspectRatio - targetAspectRatio) / targetAspectRatio;
                 if (aspectRatioDifference > 0.01) {
                     warnings.push(`<strong>Incorrect aspect ratio:</strong> ${actualAspectRatio.toFixed(2)}:1 (expected: 16:9 - portrait photos may differ)`);
-                    // Check if this is the ONLY issue
-                    if (!fileSizeMB > 5 && img.width === targetWidth && img.height === targetHeight) {
-                        onlyAspectRatioIssue = true;
-                    } else {
-                        hasWarnings = true;
-                    }
                 }
 
                 // Display warnings if any
-                if (hasWarnings || onlyAspectRatioIssue) {
+                if (warnings.length > 0) {
                     imageWarnings.innerHTML = `
                         <div class="alert alert-warning alert-dismissible fade show" role="alert">
                             <strong><i class="fas fa-exclamation-triangle"></i> Image Warnings:</strong>
@@ -173,10 +164,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;
-                    submitBtn.disabled = false;
                     submitBtn.className = 'btn btn-warning px-4';
                     submitBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Upload Anyways';
-                    submitBtn.type = 'submit';
                 } else {
                     imageWarnings.innerHTML = `
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -184,10 +173,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     `;
-                    submitBtn.disabled = false;
                     submitBtn.className = 'btn btn-primary px-4';
                     submitBtn.innerHTML = '<i class="fas fa-check"></i> Upload Image';
-                    submitBtn.type = 'submit';
                 }
 
                 // Display preview
