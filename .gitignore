@@ -20,6 +20,8 @@ db.sqlite3-journal
 
 # Media uploads (user-generated content)
 media/uploaded_images/
+media/previews/
+
 
 # -------------------------------------------------
 # Generated output (build artifacts)

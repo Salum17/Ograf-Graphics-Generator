@@ -13,7 +13,28 @@ from .exports import render_template_from_db
 
 @login_required
 def home(request):
-    return render(request, "home.html")
+    # Get session start time (login time)
+    # Django stores session creation time, we can use user's last login as reference
+    user = request.user
+    login_time = user.last_login if user.last_login else user.date_joined
+    
+    # Get all images uploaded during this session
+    images = UploadedImage.objects.filter(user=request.user).order_by('-uploaded_at')
+    
+    # Add cache-busting timestamps for image URLs
+    for img in images:
+        if img.image and os.path.exists(img.image.path):
+            mtime = os.path.getmtime(img.image.path)
+            img.image_url_with_cache_bust = f"{img.image.url}?v={int(mtime)}"
+        else:
+            img.image_url_with_cache_bust = img.image.url
+    
+    context = {
+        'login_time': login_time,
+        'images': images,
+        'total_images': images.count(),
+    }
+    return render(request, "home.html", context)
 
 @login_required
 def image_manager(request):
