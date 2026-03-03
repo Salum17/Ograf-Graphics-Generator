@@ -33,7 +33,7 @@ class Exporter:
 
         # OGRAF structure
         self.resources_dir = os.path.join(self.export_root, "resources")
-        self.images_dir = os.path.join(self.export_root, "images")
+        self.images_dir = os.path.join(self.resources_dir, "images")
 
         # Source working template (repo copy)
         self.html_template_src = os.path.join(
