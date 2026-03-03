@@ -46,12 +46,10 @@ class Exporter:
         # Exported (renamed) HTML
         self.html_template_name = f"{self.template_name}.html"
 
-        # Network + SPX destinations
+        # Network destinations (NAS only)
         self.shared_dirs = {
             "nas_template": r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\templates",
             "nas_image": r"\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\images",
-            "spx_template": r"C:\Users\KhatibS\SPX GLoW\SPX-GC\ASSETS\templates\Fullscreen\lib",
-            "spx_image": r"C:\Users\KhatibS\SPX GLoW\SPX-GC\ASSETS\templates\Fullscreen\lib\images",
         }
 
         os.makedirs(self.resources_dir, exist_ok=True)
@@ -173,9 +171,9 @@ export default Graphic;
 
     # ------------------------------------------------------------------
     def _copy_to_shared(self):
-        """Copy OGRAF output to NAS and SPX"""
+        """Copy OGRAF output to NAS only (SPX export removed)"""
 
-        for key in ["nas_template", "spx_template"]:
+        for key in ["nas_template"]:
             os.makedirs(self.shared_dirs[key], exist_ok=True)
             shutil.copytree(
                 self.export_root,
@@ -183,7 +181,7 @@ export default Graphic;
                 dirs_exist_ok=True
             )
 
-        for key in ["nas_image", "spx_image"]:
+        for key in ["nas_image"]:
             os.makedirs(self.shared_dirs[key], exist_ok=True)
             shutil.copy(self.data_obj.image.path, self.shared_dirs[key])
 

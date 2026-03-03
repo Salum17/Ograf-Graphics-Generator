@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <title>{{ title }}</title>  <!-- Page title for SEO / metadata -->
 
-  <!-- SPX Template Definition; Required in testing with SPX for identifying and describing the template -->
+  <!-- SPX Template Definition; previously used for SPX testing. No longer required for NAS-only exports but retained for legacy compatibility. -->
   <script>
     window.SPXGCTemplateDefinition = {
       "description": "{{ spx_description | default('Full-screen static image graphic') }}"
@@ -50,9 +50,10 @@
   <!-- 
     ⚠️ NOTE:
     The 'src' path below intentionally uses the file name only (e.g., "images/example.jpeg").
-    This path must be updated according to where the renderer or SPX environment expects images to be.
-    For local rendering, it may be "media/uploaded_images/<file_name>", 
-    while in SPX or NAS it should be "images/<file_name>".
+    This path must be updated according to where the renderer expects images to be.
+    For local rendering, it may be "media/uploaded_images/<file_name>";
+    for NAS exports (the current production target) it should be "images/<file_name>".
+    SPX-specific paths are no longer used.
   -->
   <img 
     class="fullscreen" 
