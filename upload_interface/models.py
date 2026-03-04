@@ -1,5 +1,12 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
+from datetime import timedelta
+
+
+def get_next_day():
+    """Return the next day from the current date and time."""
+    return timezone.now() + timedelta(days=1)
 
 
 class UploadedImage(models.Model):
@@ -26,7 +33,7 @@ class UploadedImage(models.Model):
 
     # Time-based metadata
     uploaded_at = models.DateTimeField(auto_now_add=True)
-    expiry_date = models.DateTimeField(blank=True, null=True)
+    expiry_date = models.DateTimeField(default=get_next_day)
 
     class Meta:
         ordering = ['-uploaded_at']

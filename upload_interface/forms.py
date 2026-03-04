@@ -19,7 +19,7 @@ class ImageUploadForm(forms.ModelForm):
             'description': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 4,
-                'placeholder': 'Enter image description (optional)'
+                'placeholder': 'Enter image description'
             }),
             'author': forms.TextInput(attrs={
                 'class': 'form-control',

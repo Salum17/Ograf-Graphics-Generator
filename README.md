@@ -254,7 +254,7 @@ This is one of the most important components, combining logging, file cleanup, N
 
 UNC path:
 ```bash
-\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templates\pipeline_test\session_logs
+\\torbmepvonas01\UPP\media_in\graphics\ASSETS\templpates\pipeline_test\session_logs
 ```
 
 **3. Delete all local media uploaded during the session**
@@ -297,7 +297,7 @@ This model stores both metadata and file information for static images uploaded 
 |supportsRealTime	|Boolean	|True - exported to OGRAF manifest
 |supportsNonRealTime	|Boolean	|True - exported to OGRAF manifest
 |uploaded_at	|DateTime	|Auto timestamp
-|expiry_date	|DateTime	|Optional session expiry
+|expiry_date	|DateTime	|Mandatory graphic expiry date 
 
 **Special Logic**
 

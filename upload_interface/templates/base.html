@@ -53,7 +53,7 @@
             <form method="post" action="{% url 'logout_and_purge' %}" class="d-inline">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-outline-light btn-sm">
-                <i class="fas fa-sign-out-alt"></i> Logout & Purge
+                <i class="fas fa-sign-out-alt"></i> Purge Session
                 </button>
             </form>
             {% endif %}
